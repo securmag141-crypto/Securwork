@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Приложение охраны</title>
     <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
     <!-- Vue 3 -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <!-- Firebase -->
@@ -16,32 +16,46 @@
 </head>
 <body>
     <div id="app">
-        <!-- Контент загрузится сюда -->
+        <!-- Неавторизованный вид -->
         <div v-if="!user">
             <h2>Вход</h2>
-            <input v-model="login" placeholder="Логин (email)"><br>
-            <input type="password" v-model="password" placeholder="Пароль"><br>
+            <input v-model="login" placeholder="Логин (email)">
+            <br>
+            <input type="password" v-model="password" placeholder="Пароль">
+            <br>
             <button @click="signIn">Войти</button>
             <p v-if="error" style="color:red">{{ error }}</p>
         </div>
 
+        <!-- Авторизованный вид -->
         <div v-else>
             <h2>Добро пожаловать, {{ user.email }}</h2>
             <p>Роль: {{ userRole }}</p>
             <button @click="signOut">Выйти</button>
             <hr>
-            <!-- Показываем интерфейс в зависимости от роли -->
+
+            <!-- Интерфейс админа -->
             <div v-if="userRole === 'admin'">
-                <h3>Панель администратора</h3>
+                <h3>Старший смены (админ)</h3>
                 <input v-model="newData" placeholder="Новая запись">
                 <button @click="addData">Добавить</button>
+                <ul>
+                    <li v-for="item in dataList" :key="item.id">
+                        {{ item.text }}
+                        <button @click="deleteData(item.id)">Удалить</button>
+                    </li>
+                </ul>
             </div>
+
+            <!-- Интерфейс охранника -->
             <div v-else>
-                <h3>Просмотр данных (Охранник)</h3>
+                <h3>Охранник (только просмотр)</h3>
+                <ul>
+                    <li v-for="item in dataList" :key="item.id">
+                        {{ item.text }}
+                    </li>
+                </ul>
             </div>
-            <ul>
-                <li v-for="item in dataList" :key="item.id">{{ item.text }}</li>
-            </ul>
         </div>
     </div>
 
